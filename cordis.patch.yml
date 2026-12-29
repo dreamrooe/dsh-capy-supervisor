@@ -1,0 +1,24 @@
+# dsh-capy-supervisor bundle patch（可移植：不写死用户名/机器名/路径）
+# 把「DSH 监工 Capy」宿主插件挂进 profile：注入 systemPrompt + tools，并提供 /dsh-capy/* 面板路由。
+- insert:
+    - id: dsh-capy-supervisor
+      name: dsh-capy-supervisor
+      inject: [systemPrompt, tools]
+      config:
+        enabled: true
+        # 留空 = 自动：orgId 从 Capy /app/me 的 preferredOrgId 解析；machineName = 本机计算机名
+        orgId: ""
+        machineName: ""
+        # 只允许免费模型：particle/particle-1（无广告，API 发送）或 deepseek/deepseek-v4.1-flash-1214-ads（广告免费，界面发送）
+        modelId: particle/particle-1
+        reasoningMode: max            # max = 取该模型在 Capy 里的最大思考强度（particle-1 → high；1214-ads → max）
+        contextMode: max              # max = 模型上限；default = Capy 默认 40 万；或具体 token 数（如 524288）
+        cdpPort: 9333                 # Capy 需以 --remote-debugging-port=9333 启动（插件会自动启动/重启成这种启动方式）
+        # 留空 = 自动查找：%LOCALAPPDATA%\Programs\Capy、C:\Program Files\Capy
+        capyRoot: ""
+        capyExe: ""
+        seedText: "你好，只回复两个字：收到"
+        pollMs: 2000
+        waitMs: 1200000               # 单轮 capy_work 最长等待 20 分钟
+        seedWaitMs: 180000
+        autoLocalize: true            # 启动时若发现 Capy 汉化补丁缺失就自动补装（使用插件自带 assets/capy-zh.js）

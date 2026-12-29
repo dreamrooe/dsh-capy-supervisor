@@ -1,0 +1,16 @@
+node_modules/
+sessions.json
+dist/
+*.tgz
+*.zip
+.temp/
+.tmp/
+*.bak
+*.bak-*
+*.bak*
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
