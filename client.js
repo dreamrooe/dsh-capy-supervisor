@@ -10,7 +10,7 @@
       var h = React.createElement;
       var PAGE_KEY = 'dsh-capy';
       var TITLE = 'Capy 监工';
-      var VERSION = '1.2.0';
+      var VERSION = '1.2.1';
 
       function apiUrl(p) {
         try {

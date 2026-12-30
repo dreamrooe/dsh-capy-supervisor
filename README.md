@@ -2,7 +2,7 @@
 
 > **DSH plans, supervises and verifies. Capy does the actual work on your machine.**
 
-[![Version](https://img.shields.io/badge/version-1.2.0-blue)](https://github.com/dreamrooe/dsh-capy-supervisor)
+[![Version](https://img.shields.io/badge/version-1.2.1-blue)](https://github.com/dreamrooe/dsh-capy-supervisor)
 [![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/dreamrooe/dsh-capy-supervisor)
 [![DSH Desktop](https://img.shields.io/badge/DSH%20Desktop-0.2.2--rc.5-4d6bfe)](https://github.com/dreamrooe/dsh-capy-supervisor)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)](https://github.com/dreamrooe/dsh-capy-supervisor)
@@ -52,7 +52,7 @@ Capy 用的人少、网上资料不全？这个插件**自带答案**：23 条�
 
 ### 怕它乱切模型、乱花积分？
 
-面板只允许两个免费模型：`particle/particle-1`（免费 · 无广告，API 直发，默认）和 `deepseek/deepseek-v4.1-flash-1214-ads`（免费 · 有广告，插件自动在 Capy 界面里切模型并发送）。建对话强制走「Use this PC」设备机器，**不消耗积分**；思考强度、上下文阈值（`compact-at`）也都能在面板里选。
+面板只允许两个免费模型：`particle/particle-1`（免费 · 无广告，API 直发，默认）和 `deepseek/deepseek-v4.1-flash-1214-ads`（免费 · 有广告）、`zai/glm-5.3-flash-ads`（免费 · 有广告）——有广告的模型由插件自动在 Capy 界面里切模型并发送。建对话强制走「Use this PC」设备机器，**不消耗积分**；思考强度、上下文阈值（`compact-at`）也都能在面板里选。
 
 ### 怕 Capy 没开、开的方式不对、升级后汉化没了？
 
@@ -157,7 +157,7 @@ DSH 免费但容易断线，Capy 能干活但得有人管——**dsh-capy-superv
 | **验收开关（可自由开 / 关）** | **代码审计**、**测试**（总开关 + 细分到每一项：语法检查 / 静态检查 lint / 单元测试 / 构建 / 端到端运行验证 / 冒烟自测，逐项独立开关）、**交付验收**，外加**最大验收轮次**（3/5/8/10/15/20 轮）。DSH 逐项验收并调用 `capy_review` 提交结果；不通过就打回，用 `capy_send` 把问题发给 Capy 修，修完再验——**直到通过才允许结束任务**。 |
 | **全自动监工 · 放心去睡觉** | 提完需求就不用管：拆解 → 下发 → Capy 执行 → DSH 逐项验收 → 打回重做 → 通过才结束。**有监工帮你把关，没过关的活交不了差**；一觉醒来直接看验收报告。 |
 | **同步 DSH 上下文给 Capy** | 默认开。非新建 Capy 对话时，自动把**当前 DSH 对话记录**（最近消息，仅当前对话，不含其它会话）+ **当前工作区信息**（目录、顶层文件清单）附在消息前，让 Capy 更快进入状态。面板一键开关。 |
-| **免费模型选择** | 只允许免费模型：`particle/particle-1`（免费 · 无广告，API 直发，默认）和 `deepseek/deepseek-v4.1-flash-1214-ads`（免费 · 有广告，插件自动在 Capy 界面里切模型并发送）。 |
+| **免费模型选择** | 只允许免费模型：`particle/particle-1`（免费 · 无广告，API 直发，默认）和 `deepseek/deepseek-v4.1-flash-1214-ads`（免费 · 有广告）、`zai/glm-5.3-flash-ads`（免费 · 有广告）——有广告的模型由插件自动在 Capy 界面里切模型并发送。 |
 | **思考强度** | 「最大（该模型最高档）」或具体档位：particle-1 支持 `low / medium / high`；1214-ads 支持 `none / low / high / max`。 |
 | **上下文阈值（compact-at）** | 模型上限（最大）/ Capy 默认（40 万）/ 512K / 256K / 128K。通过 Capy 的 `PUT /jams/{jamId}/compact-at` 按对话设置；「模型上限」会预留模型的 output 额度。 |
 | **会话映射** | 一个 DSH 对话对应一个 Capy 对话，映射写在本机 `sessions.json`；可用「新建 Capy 对话」强制新开、可在面板里移除映射，绝不让 A 会话的 Capy 对话给 B 会话用。 |
@@ -219,7 +219,7 @@ flowchart LR
 3. **完全退出 DSH Desktop 再重新打开**（重启后插件才会加载）。
 4. 侧栏出现「Capy」入口 → 打开面板：总开关、模型、思考强度、上下文。
 
-> 也可以使用发布包 `dsh-capy-supervisor-1.2.0.zip`：解压后目录里已经有 `install.bat` / `install.ps1` 与 `dsh-capy-supervisor\` 插件本体，双击 `install.bat` 即可（脚本同时兼容「脚本与插件同目录」和「脚本在仓库 `install\` 子目录」两种布局）。
+> 也可以使用发布包 `dsh-capy-supervisor-1.2.1.zip`：解压后目录里已经有 `install.bat` / `install.ps1` 与 `dsh-capy-supervisor\` 插件本体，双击 `install.bat` 即可（脚本同时兼容「脚本与插件同目录」和「脚本在仓库 `install\` 子目录」两种布局）。
 
 ### 方法 B：手动安装
 
@@ -238,10 +238,12 @@ flowchart LR
 
 ### 安装后检查
 
-- DSH 侧栏有「Capy」入口，面板顶部显示版本 `v1.2.0`。
+- DSH 侧栏有「Capy」入口，面板顶部显示版本 `v1.2.1`。
 - 面板「Capy 连接」显示 CDP 9333 已连接；否则点「检测 Capy」，插件会自动以 `--remote-debugging-port=9333` 启动/重启 Capy。
 - 在 DSH 对话里直接提需求即可：开关打开时**默认所有任务都在 Capy 完成**；只有你在对话里明确说「在 DSH 里操作」时才由 DSH 自己做。
 - 面板里能看到「验收开关」：代码审计 / 测试（6 个细分项）/ 交付验收 / 最大验收轮次 / 同步 DSH 上下文，按需开或关。
+- 模型下拉里有 3 个免费模型：Particle-1、DeepSeek V4.1 Flash 1214、GLM-5.3-Flash。
+- 如果模型看不到 `capy_*` 工具（某些免费网关会过滤自定义工具名），用 pwsh 跑插件自带 CLI：`node <插件目录>\bin\capy-cli.mjs work --request "需求" --step "步骤"`（等价于 `capy_work`，还有 `send` / `review` / `status` / `pitfalls`）。
 - 第一次点「汉化 Capy」后需要重启 Capy 才生效。
 
 ---
@@ -360,6 +362,14 @@ flowchart LR
 ---
 
 ## 更新日志
+
+### 1.2.1
+- 免费模型新增 **GLM-5.3-Flash**（`zai/glm-5.3-flash-ads`，免费 · 有广告，走 Capy 界面切换）：面板里可选三种免费模型。
+- 新增 **CLI 兜底**（`bin/capy-cli.mjs`）：有些免费 API 网关只放行内置工具名，会把插件注册的 `capy_work` / `capy_send` / `capy_review` 过滤掉（模型看不到）——这时用 pwsh 跑 `node <插件目录>\bin\capy-cli.mjs work --request "..." --step "..."` 等功能等价。
+- 「同步 DSH 上下文」改为**每个 Capy 对话只发一次**（记在 `contextSentFor`），重启 / 复用旧对话不会再重复灌上下文。
+- 复用映射前先确认 Capy 对话还在（`getJam`），对话被删 / 数据被清 → 自动当新任务重开，不会对死对话发消息。
+- 修复：Capy 回复过快时可能漏判已完成回复、死等到 20 分钟超时（`waitTurn` 加 createdAt 时间戳兜底 + 超时前最后确认 + 超时日志）。
+- 坑库新增 `fast-reply-timeout-race`（共 23 条）。
 
 ### 1.2.0
 - 行为更正：总开关打开时**默认所有任务都在 Capy 完成**；只有用户明确说「在 DSH 里操作 / 用 DSH 做 / 你自己来」时才由 DSH 自己做。
