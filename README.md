@@ -2,7 +2,7 @@
 
 > **DSH plans, supervises and verifies. Capy does the actual work on your machine.**
 
-[![Version](https://img.shields.io/badge/version-1.3.1-blue)](https://github.com/dreamrooe/dsh-capy-supervisor)
+[![Version](https://img.shields.io/badge/version-1.3.2-blue)](https://github.com/dreamrooe/dsh-capy-supervisor)
 [![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/dreamrooe/dsh-capy-supervisor)
 [![DSH Desktop](https://img.shields.io/badge/DSH%20Desktop-0.2.2--rc.5-4d6bfe)](https://github.com/dreamrooe/dsh-capy-supervisor)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)](https://github.com/dreamrooe/dsh-capy-supervisor)
@@ -36,7 +36,7 @@
 
 ### 还在因为 AI 拒绝你而烦恼？
 
-Capy 服务端拒答、或者只给建议不动手？插件把需求改写成**更小、更中性、更具体**的工程步骤再试，最多改写重试 3 次；还不行，就把 Capy 的原话如实告诉你，不糊弄。内置 **25 条坑库**（含 Capy 的 bug 与「拒答发生在服务端、硬顶无效」的结论），DSH 随时可以查。
+Capy 服务端拒答、或者只给建议不动手？插件把需求改写成**更小、更中性、更具体**的工程步骤再试，最多改写重试 3 次；还不行，就把 Capy 的原话如实告诉你，不糊弄。内置 **26 条坑库**（含 Capy 的 bug 与「拒答发生在服务端、硬顶无效」的结论），DSH 随时可以查。
 
 ### 担心「反代」被封号？
 
@@ -44,7 +44,7 @@ Capy 服务端拒答、或者只给建议不动手？插件把需求改写成**�
 
 ### 怕 agent 太冷门、网上搜不到教程？
 
-Capy 用的人少、网上资料不全？这个插件**自带答案**：25 条踩坑记录（现象 + 解法）在面板里可以直接搜、DSH 也能通过 `capy_pitfalls` 查；Capy 没开/开错方式自动拉起，汉化丢了自动补装，一键安装脚本 + 完整配置说明。**不用满世界找教程**，装好就能上手。
+Capy 用的人少、网上资料不全？这个插件**自带答案**：26 条踩坑记录（现象 + 解法）在面板里可以直接搜、DSH 也能通过 `capy_pitfalls` 查；Capy 没开/开错方式自动拉起，汉化丢了自动补装，一键安装脚本 + 完整配置说明。**不用满世界找教程**，装好就能上手。
 
 ### 不想切窗口、不想复制粘贴？
 
@@ -167,7 +167,7 @@ DSH 免费但容易断线，Capy 能干活但得有人管——**dsh-capy-superv
 | **会话映射** | 一个 DSH 对话对应一个 Capy 对话，映射写在本机 `sessions.json`；可用「新建 Capy 对话」强制新开、可在面板里移除映射，绝不让 A 会话的 Capy 对话给 B 会话用。 |
 | **自动启动 / 修复 Capy** | 每次调用前检查 CDP（`127.0.0.1:9333`）；Capy 没启动或不是带调试端口启动的，就结束旧进程并以 `Capy.exe --remote-debugging-port=9333` 重新拉起，等 CDP 和登录态就绪。 |
 | **自动汉化 Capy** | 自带汉化脚本（`assets/capy-zh.js`）；启动时发现补丁缺失（例如 Capy 升级覆盖了 `_shell.html`）就自动补装，面板里也有「汉化 Capy」按钮。 |
-| **坑库** | 内置 25 条踩坑记录与 Capy bug 清单（现象 + 解法），可在面板搜索，也可让 DSH 通过 `capy_pitfalls` 查询。 |
+| **坑库** | 内置 26 条踩坑记录与 Capy bug 清单（现象 + 解法），可在面板搜索，也可让 DSH 通过 `capy_pitfalls` 查询。 |
 | **5 个工具** | `capy_work` / `capy_send` / `capy_review` / `capy_status` / `capy_pitfalls`，给 DSH 的模型直接调用。 |
 | **面板** | DSH 侧栏一键打开：开关、模型、强度、上下文、连接状态、当前会话映射、按钮、坑库搜索。 |
 | **可移植** | 不写死用户名、机器名、orgId、安装路径：组织 id 从 Capy `/app/me` 自动解析，机器名取本机计算机名，Capy 安装目录自动查找；换电脑直接装。 |
@@ -223,7 +223,7 @@ flowchart LR
 3. **完全退出 DSH Desktop 再重新打开**（重启后插件才会加载）。
 4. 侧栏出现「Capy」入口 → 打开面板：总开关、模型、思考强度、上下文。
 
-> 也可以使用发布包 `dsh-capy-supervisor-1.3.1.zip`：解压后目录里已经有 `install.bat` / `install.ps1` 与 `dsh-capy-supervisor\` 插件本体，双击 `install.bat` 即可（脚本同时兼容「脚本与插件同目录」和「脚本在仓库 `install\` 子目录」两种布局）。
+> 也可以使用发布包 `dsh-capy-supervisor-1.3.2.zip`：解压后目录里已经有 `install.bat` / `install.ps1` 与 `dsh-capy-supervisor\` 插件本体，双击 `install.bat` 即可（脚本同时兼容「脚本与插件同目录」和「脚本在仓库 `install\` 子目录」两种布局）。
 
 ### 方法 B：手动安装
 
@@ -242,7 +242,7 @@ flowchart LR
 
 ### 安装后检查
 
-- DSH 侧栏有「Capy」入口，面板顶部显示版本 `v1.3.1`。
+- DSH 侧栏有「Capy」入口，面板顶部显示版本 `v1.3.2`。
 - 面板「Capy 连接」显示 CDP 9333 已连接；否则点「检测 Capy」，插件会自动以 `--remote-debugging-port=9333` 启动/重启 Capy。
 - 在 DSH 对话里直接提需求即可：开关打开时**默认所有任务都在 Capy 完成**；只有你在对话里明确说「在 DSH 里操作」时才由 DSH 自己做。
 - 面板里能看到「验收开关」：代码审计 / 测试（6 个细分项）/ 交付验收 / 最大验收轮次 / 同步 DSH 上下文，按需开或关。
@@ -358,6 +358,7 @@ flowchart LR
 | **Capy 回复过快导致死等超时（1.1.3 及更早）** | 只按事件 id 判断本轮事件时，回复特别快可能漏掉已完成的 `assistant committed`，于是一直等到 20 分钟超时，期间 DSH 卡在工具调用里不理新消息。1.2.0 起用「基线最后一条事件的 createdAt」兜底，并在超时前最后再确认一次。 |
 | **Capy 卡在「等待操作完成」（wait 工具卡在 waiting）** | 长命令变成后台 operation 后，完成通知可能丢失：命令早已结束、进程也没了，jam 一直是 `waiting`、十几分钟没有新事件；发一条新消息才把 `operation_completion` 冲出来。1.3.1 起 `waitTurn` 每轮读 jam 状态，`waiting` 停滞超过 3 分钟自动发一条无害的队列提醒让 Capy 对账继续（最多 3 次）。 |
 | **长轮询读到旧快照（20 分钟看不到新事件）** | 同一个 URL 反复轮询，可能被中间层缓存成同一份旧响应（`lastSeen` 不前进、`lastStatus` 卡在 working），把已完成的活报成超时。1.3.1 起所有 GET 带 `_t=<时间戳>` + `Cache-Control: no-cache`。 |
+| **向 ads 模型会话用 API 发消息 → Model unavailable** | DeepSeek V4.1 Flash 1214（有广告）只能在 Capy 界面里发消息；用 API（哪怕不带 model）向 idle 会话发，服务端回 `Model unavailable … runs only in threads you message from there`，会话变 failed。1.3.2 起看门狗按 jam 当前模型选通道：界面模型走界面发送，其它走 API。 |
 
 ---
 
@@ -376,10 +377,14 @@ flowchart LR
 
 ## 更新日志
 
+### 1.3.2
+- 修 **向 ads 模型会话用 API 发消息触发 `Model unavailable`**：DeepSeek V4.1 Flash 1214（免费·有广告）只能从 Capy 界面里发消息——1.3.1 的 waiting 看门狗不分模型都走 API 队列提醒，对 ads 模型的会话会得到 `Model unavailable … runs only in threads you message from there … pick another model such as Particle-1`，会话随即变 failed。1.3.2 起看门狗按 jam 当前模型选通道：界面模型（`viaApi:false`）走界面发送（`sendThreadViaUI`），其它才走 API；`capy_work` / `capy_send` 本来就按设置里的模型分支。
+- 坑库新增 `ads-model-api-send-rejected`（共 26 条）。
+
 ### 1.3.1
 - 修 **Capy「wait 工具卡在 waiting」**：长命令变成后台 operation 后，Capy 的操作完成通知可能丢失——命令早已结束、进程已退出，界面却一直停在「等待」，十几分钟没有新事件（直到有外部新消息才把 `operation_completion` 冲出来）。`waitTurn` 新增看门狗：每轮都读 jam 状态，停在 `waiting` 且超过 `nudgeAfterMs`（默认 3 分钟）无新事件时，往会话队列发一条无害提醒，Capy 收到后同一秒对账并继续；最多 `maxNudges` 次（默认 3），不会刷屏，也不会打扰正在生成的 turn。
 - 修 **事件/状态响应被中间层缓存**：长轮询同一个 URL 时可能 20 分钟读到同一份旧快照（`lastSeen` 不前进、`lastStatus` 卡在 working），把已完成的活报成超时。`api()` 的所有 GET 现在都带 `_t=<时间戳>` 和 `Cache-Control: no-cache`。
-- 坑库新增 `capy-waiting-stall`、`events-api-stale`（共 25 条）。
+- 坑库新增 `capy-waiting-stall`、`events-api-stale`（共 26 条）。
 
 ### 1.3.0
 - 新增 **自动更新（GitHub Releases，无需服务器）**：启动 8 秒后自动检查，之后每 6 小时查一次最新 Release；发现新版自动下载 `dsh-capy-supervisor-<ver>.zip` → 解压 → 备份旧版 → 覆盖安装，**重启 DSH 即生效**。GitHub API 被限流时自动退回 `releases.atom`。
