@@ -1,6 +1,6 @@
 {
   "name": "dsh-capy-supervisor",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "DSH 监工 Capy：在对话里明确要求「在 Capy 里操作」时，DSH 拆解需求并交给本机 Capy 桌面应用执行、验收；面板可开关、可选免费模型/思考强度/上下文、每个 DSH 对话对应一个 Capy 对话、内置坑库与 Capy 汉化。",
   "type": "module",
   "main": "lib/index.js",

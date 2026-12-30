@@ -10,7 +10,7 @@
       var h = React.createElement;
       var PAGE_KEY = 'dsh-capy';
       var TITLE = 'Capy 监工';
-      var VERSION = '1.2.1';
+      var VERSION = '1.3.0';
 
       function apiUrl(p) {
         try {
@@ -181,6 +181,8 @@
         var pitfalls = ((data && data.pitfalls) || []).filter(Boolean);
         var reviewItems = ((data && data.reviewItems) || []).filter(Boolean);
         var review = settings.review || {};
+        var upd = (data && data.update) || {};
+        var updAuto = !(upd.settings && upd.settings.auto === false);
         var reviewAudit = review.audit !== false;
         var reviewTest = review.test !== false;
         var reviewAcceptance = review.acceptance !== false;
@@ -301,6 +303,28 @@
                 h('button', { className: 'cps-btn', disabled: busy, onClick: function () { act('ping', {}); } }, '检测 Capy')
               )
             ),
+            h('div', { className: 'cps-sec' }, '插件更新（GitHub Releases · 无需服务器）'),
+            h('div', { className: 'cps-note' },
+              '当前 v' + (upd.current || VERSION) + ' · 最新 ' + (upd.latest ? 'v' + upd.latest : '（未检查）') +
+              (upd.lastCheckAt ? ' · 上次检查 ' + String(upd.lastCheckAt).replace('T', ' ').slice(0, 16) : '') +
+              (upd.pendingRestart ? ' · 已安装 v' + upd.installedVersion + '，重启 DSH 后生效' : '')
+            ),
+            h('div', { className: 'cps-row', style: { margin: '4px 0 2px' } },
+              h('button', { className: 'cps-btn', disabled: busy, onClick: function () { act('checkUpdate', {}); } }, '检查更新'),
+              h('button', { className: 'cps-btn', disabled: busy, onClick: function () { act('installUpdate', {}); } }, '立即更新到最新版'),
+              h('button', { className: 'cps-btn', disabled: busy, onClick: function () { act('rollbackUpdate', {}); } }, '回滚上一版'),
+              h('span', { className: 'cps-switch-wrap' },
+                h('button', {
+                  className: 'cps-switch' + (updAuto ? ' cps-on' : ''),
+                  role: 'switch', 'aria-checked': updAuto, 'aria-label': '自动更新', disabled: busy,
+                  onClick: function () { saveSettings({ update: { auto: !updAuto } }, updAuto ? '自动更新已关闭' : '自动更新已开启（启动后自动检查，有新版自动装）'); },
+                }, h('span', { className: 'cps-knob' })),
+                h('span', { className: 'cps-mode' }, '自动更新：' + (updAuto ? '开' : '关'))
+              )
+            ),
+            h('div', { className: 'cps-note' }, '自动更新：启动 8 秒后首次检查，之后每 ' + ((upd.settings && upd.settings.intervalHours) || 6) + ' 小时查一次 GitHub Releases；有新版自动下载安装（装完重启 DSH 生效），旧版备份可一键回滚。仓库：' + ((upd.settings && upd.settings.repo) || 'dreamrooe/dsh-capy-supervisor')),
+            upd.lastError ? h('div', { className: 'cps-err' }, '更新失败：' + upd.lastError) : null,
+            (upd.hasUpdate && upd.notes) ? h('details', { className: 'cps-pit' }, h('summary', null, '更新说明（v' + upd.latest + '）'), h('div', { className: 'cps-pit-body' }, h('p', null, upd.notes.slice(0, 1500)))) : null,
             error ? h('div', { className: 'cps-err' }, '错误：' + error) : null,
             note ? h('div', { className: 'cps-note' }, note) : null,
             h('div', { className: 'cps-card' },

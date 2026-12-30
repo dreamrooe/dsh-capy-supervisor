@@ -6,10 +6,14 @@
 //   node <插件目录>\bin\capy-cli.mjs review --verdict pass|fail --result "项|true|证据" --issue "问题" [--round N] [--session ...]
 //   node <插件目录>\bin\capy-cli.mjs status
 //   node <插件目录>\bin\capy-cli.mjs pitfalls [--keyword x]
+//   node <插件目录>\bin\capy-cli.mjs update [--check] [--install] [--rollback]    ← 自动更新（GitHub Releases）
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { fileURLToPath } from 'node:url';
 import * as capy from '../lib/capy.js';
+
+const PLUGIN_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const argv = process.argv.slice(2);
 const cmd = String(argv[0] || '').trim();
@@ -183,6 +187,30 @@ async function main() {
     else console.log(`结论：第 ${max} 轮仍未通过，已达最大验收轮次 → 停止循环，如实汇报未通过项。`);
     return;
   }
+  if (cmd === 'update') {
+    const updater = await import('../lib/updater.js');
+    const cur = updater.readPluginVersion(PLUGIN_DIR);
+    const st = loadState();
+    const s = st.settings || {};
+    const repo = (s.update && s.update.repo) || updater.REPO_DEFAULT;
+    const token = process.env.GITHUB_TOKEN || process.env.DSH_GITHUB_TOKEN || '';
+    const stateDir = path.join(homeDir(), 'dsh-capy-supervisor');
+    if (flag('rollback')) {
+      const r = updater.restoreBackup(PLUGIN_DIR, path.join(stateDir, 'backups'));
+      console.log(r.ok ? `已回滚到 v${r.to}（备份：${r.from}）。重启 DSH 生效。` : `回滚失败：${r.error}`);
+      return;
+    }
+    if (flag('check') || !flag('install')) {
+      const chk = await updater.checkForUpdate({ current: cur, repo, token });
+      if (!chk.ok) { console.log('检查失败：' + chk.error); return; }
+      console.log(chk.hasUpdate ? `有新版：v${chk.latest}（当前 v${cur}）${chk.htmlUrl || ''}` : `已是最新版（v${cur}）`);
+      if (chk.notes && chk.hasUpdate) console.log('更新说明：\n' + chk.notes.slice(0, 800));
+      if (!flag('install')) return;
+    }
+    const r = await updater.installUpdate({ current: cur, repo, token, pluginDir: PLUGIN_DIR, stateDir });
+    console.log(r.ok ? (r.upToDate ? `已是最新版（v${cur}）` : `已下载安装 v${r.to}（原 v${r.from}），备份在 ${r.backupDir}。重启 DSH 生效。`) : `更新失败：${r.error}`);
+    return;
+  }
   if (cmd === 'status') {
     const st = loadState();
     const sid = sessionKey();
@@ -198,7 +226,7 @@ async function main() {
     console.log(list.length ? list.map((p, i) => `${i + 1}. [${p.kind === 'bug' ? 'Capy bug' : '坑'}] ${p.title}\n   现象：${p.detail}\n   解法：${p.fix}`).join('\n') : '没有匹配的条目');
     return;
   }
-  console.log('dsh-capy-supervisor CLI —— 命令：work / send / review / status / pitfalls');
+  console.log('dsh-capy-supervisor CLI —— 命令：work / send / review / status / pitfalls / update');
 }
 
 main().catch((e) => { console.error('capy-cli 失败：' + String(e?.message || e)); process.exit(1); });
