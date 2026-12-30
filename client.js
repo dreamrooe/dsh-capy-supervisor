@@ -10,7 +10,7 @@
       var h = React.createElement;
       var PAGE_KEY = 'dsh-capy';
       var TITLE = 'Capy 监工';
-      var VERSION = '1.3.2';
+      var VERSION = '1.3.3';
 
       function apiUrl(p) {
         try {
@@ -300,7 +300,8 @@
                 h('button', { className: 'cps-btn', disabled: busy, onClick: load }, busy ? '刷新中…' : '刷新状态'),
                 h('button', { className: 'cps-btn', disabled: busy || !capy.ok, onClick: function () { act('newThread', { text: '你好，只回复两个字：收到' }); } }, '新建 Capy 对话'),
                 h('button', { className: 'cps-btn', disabled: busy, onClick: function () { act('localize', {}); } }, '汉化 Capy'),
-                h('button', { className: 'cps-btn', disabled: busy, onClick: function () { act('ping', {}); } }, '检测 Capy')
+                h('button', { className: 'cps-btn', disabled: busy, onClick: function () { act('ping', {}); } }, '检测 Capy'),
+                h('button', { className: 'cps-btn', disabled: busy, title: '启动 Capy 并带上 --remote-debugging-port（没开 → 启动；开错方式 → 重启成调试模式）', onClick: function () { act('openCapy', {}); } }, '一键打开 Capy（调试模式）')
               )
             ),
             h('div', { className: 'cps-sec' }, '插件更新（GitHub Releases · 无需服务器）'),

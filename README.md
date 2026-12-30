@@ -2,7 +2,7 @@
 
 > **DSH plans, supervises and verifies. Capy does the actual work on your machine.**
 
-[![Version](https://img.shields.io/badge/version-1.3.2-blue)](https://github.com/dreamrooe/dsh-capy-supervisor)
+[![Version](https://img.shields.io/badge/version-1.3.3-blue)](https://github.com/dreamrooe/dsh-capy-supervisor)
 [![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/dreamrooe/dsh-capy-supervisor)
 [![DSH Desktop](https://img.shields.io/badge/DSH%20Desktop-0.2.2--rc.5-4d6bfe)](https://github.com/dreamrooe/dsh-capy-supervisor)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)](https://github.com/dreamrooe/dsh-capy-supervisor)
@@ -223,7 +223,7 @@ flowchart LR
 3. **完全退出 DSH Desktop 再重新打开**（重启后插件才会加载）。
 4. 侧栏出现「Capy」入口 → 打开面板：总开关、模型、思考强度、上下文。
 
-> 也可以使用发布包 `dsh-capy-supervisor-1.3.2.zip`：解压后目录里已经有 `install.bat` / `install.ps1` 与 `dsh-capy-supervisor\` 插件本体，双击 `install.bat` 即可（脚本同时兼容「脚本与插件同目录」和「脚本在仓库 `install\` 子目录」两种布局）。
+> 也可以使用发布包 `dsh-capy-supervisor-1.3.3.zip`：解压后目录里已经有 `install.bat` / `install.ps1` 与 `dsh-capy-supervisor\` 插件本体，双击 `install.bat` 即可（脚本同时兼容「脚本与插件同目录」和「脚本在仓库 `install\` 子目录」两种布局）。
 
 ### 方法 B：手动安装
 
@@ -242,7 +242,7 @@ flowchart LR
 
 ### 安装后检查
 
-- DSH 侧栏有「Capy」入口，面板顶部显示版本 `v1.3.2`。
+- DSH 侧栏有「Capy」入口，面板顶部显示版本 `v1.3.3`。
 - 面板「Capy 连接」显示 CDP 9333 已连接；否则点「检测 Capy」，插件会自动以 `--remote-debugging-port=9333` 启动/重启 Capy。
 - 在 DSH 对话里直接提需求即可：开关打开时**默认所有任务都在 Capy 完成**；只有你在对话里明确说「在 DSH 里操作」时才由 DSH 自己做。
 - 面板里能看到「验收开关」：代码审计 / 测试（6 个细分项）/ 交付验收 / 最大验收轮次 / 同步 DSH 上下文，按需开或关。
@@ -269,7 +269,7 @@ flowchart LR
 | 最大验收轮次 | 3 / 5 / 8 / 10 / 15 / 20 轮 | 不通过就打回 Capy 重做，达到上限仍不过才停止并如实汇报 |
 | 同步 DSH 上下文给 Capy | 开 / 关（默认开） | 非新建 Capy 对话时，附带当前 DSH 对话记录（仅当前对话）+ 工作区目录/顶层文件清单 |
 | 自动更新 | 开 / 关（默认开） | 启动 8 秒后查一次 GitHub Releases，之后每 6 小时查一次；有新版自动下载安装（重启 DSH 生效），旧版自动备份 |
-| 按钮 | 刷新状态 / 新建 Capy 对话 / 汉化 Capy / 检测 Capy | — |
+| 按钮 | 刷新状态 / 新建 Capy 对话 / 汉化 Capy / 检测 Capy / 一键打开 Capy（调试模式） | 「一键打开 Capy（调试模式）」= 以 `--remote-debugging-port=9333` 启动 Capy；没开就启动，开错方式（无调试端口）就结束旧进程后按调试模式重启，已带调试端口在跑则提示已在运行 |
 | 插件更新按钮 | 检查更新 / 立即更新到最新版 / 回滚上一版 | 走 GitHub Releases，无需服务器；装完重启 DSH 生效 |
 | 会话映射表 | 移除映射 | DSH 会话 id ↔ Capy jamId |
 
@@ -376,6 +376,9 @@ flowchart LR
 ---
 
 ## 更新日志
+
+### 1.3.3
+- 面板新增按钮 **「一键打开 Capy（调试模式）」**（`POST /dsh-capy/action` → `{action:'openCapy'}`）：没开 → 以 `Capy.exe --remote-debugging-port=<cdpPort>` 启动并等 CDP 就绪；已经开着但没带调试端口（取不到 token、走不了界面）→ 结束旧进程后按调试模式重启；已带调试端口在跑 → 不动。返回 `{started, restarted, killed, output}`。
 
 ### 1.3.2
 - 修 **向 ads 模型会话用 API 发消息触发 `Model unavailable`**：DeepSeek V4.1 Flash 1214（免费·有广告）只能从 Capy 界面里发消息——1.3.1 的 waiting 看门狗不分模型都走 API 队列提醒，对 ads 模型的会话会得到 `Model unavailable … runs only in threads you message from there … pick another model such as Particle-1`，会话随即变 failed。1.3.2 起看门狗按 jam 当前模型选通道：界面模型（`viaApi:false`）走界面发送（`sendThreadViaUI`），其它才走 API；`capy_work` / `capy_send` 本来就按设置里的模型分支。

@@ -1,4 +1,4 @@
-# dsh-capy-supervisor 1.3.2 安装说明（其他电脑通用）
+# dsh-capy-supervisor 1.3.3 安装说明（其他电脑通用）
 
 DSH 监工 Capy 插件：DSH 拆解需求 → 交给本机 Capy 桌面应用干活；面板可开关（开=Capy 干活 / 关=DSH 干活）、选免费模型、思考强度、上下文；每个 DSH 新对话自动新开一个 Capy 对话；内置坑库与 Capy 汉化。
 
@@ -12,7 +12,7 @@ DSH 监工 Capy 插件：DSH 拆解需求 → 交给本机 Capy 桌面应用干�
 
 ### 方法 A：一键脚本（推荐）
 
-1. 把整个 zip 解压到任意目录（例如 `D:\dsh-capy-supervisor-1.3.2\`）。
+1. 把整个 zip 解压到任意目录（例如 `D:\dsh-capy-supervisor-1.3.3\`）。
 2. 双击 `install.bat`（会调用 `install.ps1`，自动复制插件并修改 profile 的 `package.json`；会先备份 `package.json`）。
    - 手动执行：`powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1`
    - profile 不在默认位置：`powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -ProfileDir "D:\path\to\profile"`
@@ -34,7 +34,7 @@ DSH 监工 Capy 插件：DSH 拆解需求 → 交给本机 Capy 桌面应用干�
 
 ## 安装后检查
 
-- DSH 侧栏有「Capy」图标，面板顶部显示版本 `v1.3.2`。
+- DSH 侧栏有「Capy」图标，面板顶部显示版本 `v1.3.3`。
 - 面板「Capy 连接」显示「运行中 · CDP 9333」；若没显示，点「检测 Capy」，插件会自动以 `--remote-debugging-port=9333` 启动/重启 Capy。
 - DSH 新开对话直接提需求即可（开关打开时，DSH 会把活交给 Capy）。
 - 第一次用面板的「汉化 Capy」后需要重启 Capy 才生效（`_shell.html` 注入需要重启加载）。
