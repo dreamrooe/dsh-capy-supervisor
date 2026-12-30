@@ -2,12 +2,19 @@
 
 > **DSH plans, supervises and verifies. Capy does the actual work on your machine.**
 
-[![Version](https://img.shields.io/badge/version-1.1.3-blue)](https://github.com/dreamrooe/dsh-capy-supervisor)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)](https://github.com/dreamrooe/dsh-capy-supervisor)
 [![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/dreamrooe/dsh-capy-supervisor)
 [![DSH Desktop](https://img.shields.io/badge/DSH%20Desktop-0.2.2--rc.5-4d6bfe)](https://github.com/dreamrooe/dsh-capy-supervisor)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)](https://github.com/dreamrooe/dsh-capy-supervisor)
 
 一个 DSH（DeepSeek Harness）插件：**DSH 负责拆解、下发、监工、验收；本机 Capy 桌面应用负责在这台 Windows 电脑上真正动手。一个 DSH 对话映射一个 Capy 对话。**
+
+> [!NOTE]
+> **先说清楚：这只是一个思路，不是只能这样。**
+>
+> 这套东西本质上是「**A 射 B 导**」——一个 Agent 负责规划、监工、验收，另一个 Agent 负责在本机动手。**你不一定非得让 DSH 来监工**：只要你想，任何 Agent 都可以来监工（Claude Code、Codex、别的模型都行），**甚至可以自己监工自己**（自己拆步骤、做一步、验一步）。
+>
+> 我之所以用「DSH 监工 + Capy 执行」这种组合，只是因为：**Capy 免费，但它不能完美地完成任务**；**DSH 有免费的 API，但免费的效率不高**——把两者凑一起刚好互补。你完全可以按自己的条件换掉任意一端，思路是通用的。
 
 ---
 
@@ -17,9 +24,27 @@
 
 你让它写代码、改文件、装环境，结果它只回你一段「你可以这样做……」的建议；或者写完你也不敢信？这个插件让 **DSH 当监工**：把需求拆成一步步的工程步骤（读 → 分析 → 写 → 跑 → 验证），交给**本机 Capy 桌面应用**真的动手执行——建目录、改文件、跑命令、操作桌面，全都替你做了；干完 DSH 按证据验收，再把结论和验收检查一起汇报给你。
 
+### 还在为 AI 干的活不够漂亮、不够完美发愁？
+
+单打独斗的 AI 常常「能跑就行」：不审代码、不跑测试、交出来才发现一堆毛病。这个插件给活上了三重保险，**让活干得更漂亮、更完美**：
+
+- **拆得细**：DSH 先把需求拆成可执行的工程步骤再下发，不让 Capy 蒙头乱做；
+- **干得实**：Capy 在本机真的动手，改文件、跑命令、拿真实输出；
+- **验得狠**：干完不算完——DSH 按你开的验收项逐项验收（**代码审计 → 逐项测试 → 交付验收**），有一项不过就 **打回 Capy 重做**，修完再验，**直到通过才许交差**。
+
+面板里给验收开关做了**开关控制、测试还细分到每一项**（语法检查 / 静态检查 / 单元测试 / 构建 / 端到端运行验证 / 冒烟自测），想严就全开，想快就只留想要的项——不是一刀切地「全都要」。
+
 ### 还在因为 AI 拒绝你而烦恼？
 
-Capy 服务端拒答、或者只给建议不动手？插件把需求改写成**更小、更中性、更具体**的工程步骤再试，最多改写重试 3 次；还不行，就把 Capy 的原话如实告诉你，不糊弄。内置 **22 条坑库**（含 Capy 的 bug 与「拒答发生在服务端、硬顶无效」的结论），DSH 随时可以查。
+Capy 服务端拒答、或者只给建议不动手？插件把需求改写成**更小、更中性、更具体**的工程步骤再试，最多改写重试 3 次；还不行，就把 Capy 的原话如实告诉你，不糊弄。内置 **23 条坑库**（含 Capy 的 bug 与「拒答发生在服务端、硬顶无效」的结论），DSH 随时可以查。
+
+### 担心「反代」被封号？
+
+不用怕——**这个插件不碰你的账号，不做反代**：它不逆向 Capy、不劫持/中转 API、不共享 token，只是通过 CDP 驱动你本机**已经登录的官方 Capy 桌面客户端**，用的就是 Capy 客户端自带的免费模型（走官方通道）。没有第三方中转，自然也没有「反代被封号」的风险。
+
+### 怕 agent 太冷门、网上搜不到教程？
+
+Capy 用的人少、网上资料不全？这个插件**自带答案**：23 条踩坑记录（现象 + 解法）在面板里可以直接搜、DSH 也能通过 `capy_pitfalls` 查；Capy 没开/开错方式自动拉起，汉化丢了自动补装，一键安装脚本 + 完整配置说明。**不用满世界找教程**，装好就能上手。
 
 ### 不想切窗口、不想复制粘贴？
 
@@ -33,13 +58,21 @@ Capy 服务端拒答、或者只给建议不动手？插件把需求改写成**�
 
 每次调用前自动检测 CDP `127.0.0.1:9333`：没开、或者不是带 `--remote-debugging-port=9333` 启动的，就结束旧进程重新拉起，等登录态就绪再干活。Capy 升级把汉化补丁覆盖了？插件启动时发现缺了就自动补装。
 
-### 想一键决定让谁干活？
+### 开关一开，是不是所有活都丢给 Capy 了？
 
-面板上有个总开关：**开 = DSH 把活交给 Capy；关 = DSH 自己干活**（这时 `capy_work` / `capy_send` 直接拒绝）。改完立刻生效，不用重启。
+**是默认全部交给 Capy，但你说了算**：面板总开关打开后，**所有任务默认都在本机 Capy 里完成**；只有当你**明确说「在 DSH 里操作 / 用 DSH 做 / 你自己来」**，才由 DSH 自己动手（这时不调用 Capy）。关掉开关 = 完全不使用 Capy，全部由 DSH 自己干。改完立刻生效，不用重启。
+
+### 聊到一半才想起让 Capy 接手，它不知道前面聊了啥？
+
+插件有**「同步 DSH 上下文给 Capy」**开关（默认开）：如果不是新建的 Capy 对话，每次下发都会把**当前 DSH 对话的记录**（最近的消息，只发当前这一段的对话，不发其它会话）+ **当前工作区信息**（目录、顶层文件清单）附在消息前面，Capy 立刻知道前因后果，**上手更快**。不想让它看，面板里一键关掉。
 
 ### 换电脑要重新配？
 
 不用。插件不写死用户名、机器名、orgId、安装路径：orgId 从 Capy `/app/me` 自动解析，机器名取本机计算机名，Capy 安装目录自动查找。新电脑把 Capy 登录好、装完就能用。
+
+### 想当甩手掌柜、放心去睡觉？
+
+可以。开关打开 + 验收开关按需打开之后，你只要提需求：拆解、下发、Capy 动手、DSH 逐项验收、不过就打回重做——**全程不用你盯**，直到通过才结束；醒来直接看验收报告。**有监工帮你把关，没过关的活交不了差。**
 
 > 一句话：**DSH 负责动脑和验收，Capy 负责在本机动手，dsh-capy-supervisor 是中间那个监工。**
 
@@ -77,7 +110,7 @@ DSH 免费但容易断线，Capy 能干活但得有人管——**dsh-capy-superv
 
 ![Capy 监工面板](screenshots/capy-panel.png)
 
-面板一览：总开关（开 = Capy 干活 / 关 = DSH 自己干活）、免费模型选择、思考强度、上下文阈值、Capy 连接状态、DSH 会话 ↔ Capy 对话映射表、操作按钮，以及 22 条坑库 / Capy bug 清单（可搜索、可展开看现象与解法）。
+面板一览：总开关（开 = 默认 Capy 干活；说「在 DSH 里操作」才用 DSH / 关 = DSH 自己干活）、免费模型选择、思考强度、上下文阈值、**验收开关（代码审计 / 测试总开关 + 6 个测试细分项 / 交付验收 / 最大验收轮次 / 同步 DSH 上下文）**、Capy 连接状态、DSH 会话 ↔ Capy 对话映射表、操作按钮，以及坑库 / Capy bug 清单（可搜索、可展开看现象与解法）。
 
 ### Capy 桌面窗口里的执行界面
 
@@ -93,19 +126,45 @@ DSH 免费但容易断线，Capy 能干活但得有人管——**dsh-capy-superv
 
 ---
 
+## 怎么用：全自动流程（不用干预，放心去睡觉）
+
+一句话：**你只管提需求，剩下的全自动。**
+
+1. 打开 DSH，确认侧栏 Capy 面板里 **总开关 = 开**；验收开关按需打开（默认：代码审计 / 测试 6 个细分项 / 交付验收 全开，最大验收轮次 5）。
+2. 在 DSH 对话里像平时一样提需求（例如「帮我写个脚本把目录里的图片批量改名并跑一遍测试」）。
+3. 然后就可以去干别的了——**整个流程不用你干预**：
+   - DSH 自动把需求拆成工程步骤 → 调 `capy_work` 交给本机 Capy；
+   - Capy 在本机真正动手执行；
+   - DSH 按开启的验收项**逐项验收**（代码审计 → 测试细分项 → 交付验收）；
+   - 有一项不通过 → 自动**打回**给 Capy（`capy_send` 带上问题清单）→ Capy 修完 → DSH 再验收……**循环到通过为止**；
+   - 通过后，DSH 把结论、改动、验收证据整理成汇报给你。
+4. 一觉醒来直接看最后的验收报告就行：**有监工帮你把关，没过关的活交不了差。**
+
+**让它跑得稳的小提示**
+
+- 电脑别关机/别休眠，Capy 保持登录；Capy 没开或开的方式不对，插件会自己用 `--remote-debugging-port=9333` 拉起。
+- 单轮 Capy 最长等 20 分钟（`waitMs`，可配）；超时只是这一轮等太久了，不代表失败，可以让它继续。
+- 验收循环最多跑「最大验收轮次」（默认 5 轮，可调 3~20 轮）；到上限仍不过，DSH 会如实告诉你哪些没过、为什么，不会假装完成。
+- 想更严一点：把测试细分项全开、最大轮次调高；想快一点：只留语法检查 + 交付验收。
+
+---
+
 ## 它能帮你干什么 / 核心特色
 
 | 特色 | 说明 |
 | --- | --- |
-| **总开关** | 开 = DSH 把活交给 Capy（系统提示词强制走 `capy_work`）；关 = DSH 自己干活（`capy_work` / `capy_send` 直接拒绝）。改完立即生效，不需要重启 DSH。 |
+| **总开关** | 开 = **默认所有任务都在 Capy 完成**；只有用户明确说「在 DSH 里操作 / 用 DSH 做 / 你自己来」时才由 DSH 自己做。关 = 不使用 Capy，DSH 自己干活（`capy_work` / `capy_send` 直接拒绝）。改完立即生效，不需要重启 DSH。 |
+| **验收开关（可自由开 / 关）** | **代码审计**、**测试**（总开关 + 细分到每一项：语法检查 / 静态检查 lint / 单元测试 / 构建 / 端到端运行验证 / 冒烟自测，逐项独立开关）、**交付验收**，外加**最大验收轮次**（3/5/8/10/15/20 轮）。DSH 逐项验收并调用 `capy_review` 提交结果；不通过就打回，用 `capy_send` 把问题发给 Capy 修，修完再验——**直到通过才允许结束任务**。 |
+| **全自动监工 · 放心去睡觉** | 提完需求就不用管：拆解 → 下发 → Capy 执行 → DSH 逐项验收 → 打回重做 → 通过才结束。**有监工帮你把关，没过关的活交不了差**；一觉醒来直接看验收报告。 |
+| **同步 DSH 上下文给 Capy** | 默认开。非新建 Capy 对话时，自动把**当前 DSH 对话记录**（最近消息，仅当前对话，不含其它会话）+ **当前工作区信息**（目录、顶层文件清单）附在消息前，让 Capy 更快进入状态。面板一键开关。 |
 | **免费模型选择** | 只允许免费模型：`particle/particle-1`（免费 · 无广告，API 直发，默认）和 `deepseek/deepseek-v4.1-flash-1214-ads`（免费 · 有广告，插件自动在 Capy 界面里切模型并发送）。 |
 | **思考强度** | 「最大（该模型最高档）」或具体档位：particle-1 支持 `low / medium / high`；1214-ads 支持 `none / low / high / max`。 |
 | **上下文阈值（compact-at）** | 模型上限（最大）/ Capy 默认（40 万）/ 512K / 256K / 128K。通过 Capy 的 `PUT /jams/{jamId}/compact-at` 按对话设置；「模型上限」会预留模型的 output 额度。 |
 | **会话映射** | 一个 DSH 对话对应一个 Capy 对话，映射写在本机 `sessions.json`；可用「新建 Capy 对话」强制新开、可在面板里移除映射，绝不让 A 会话的 Capy 对话给 B 会话用。 |
 | **自动启动 / 修复 Capy** | 每次调用前检查 CDP（`127.0.0.1:9333`）；Capy 没启动或不是带调试端口启动的，就结束旧进程并以 `Capy.exe --remote-debugging-port=9333` 重新拉起，等 CDP 和登录态就绪。 |
 | **自动汉化 Capy** | 自带汉化脚本（`assets/capy-zh.js`）；启动时发现补丁缺失（例如 Capy 升级覆盖了 `_shell.html`）就自动补装，面板里也有「汉化 Capy」按钮。 |
-| **坑库** | 内置 22 条踩坑记录与 Capy bug 清单（现象 + 解法），可在面板搜索，也可让 DSH 通过 `capy_pitfalls` 查询。 |
-| **4 个工具** | `capy_work` / `capy_send` / `capy_status` / `capy_pitfalls`，给 DSH 的模型直接调用。 |
+| **坑库** | 内置 23 条踩坑记录与 Capy bug 清单（现象 + 解法），可在面板搜索，也可让 DSH 通过 `capy_pitfalls` 查询。 |
+| **5 个工具** | `capy_work` / `capy_send` / `capy_review` / `capy_status` / `capy_pitfalls`，给 DSH 的模型直接调用。 |
 | **面板** | DSH 侧栏一键打开：开关、模型、强度、上下文、连接状态、当前会话映射、按钮、坑库搜索。 |
 | **可移植** | 不写死用户名、机器名、orgId、安装路径：组织 id 从 Capy `/app/me` 自动解析，机器名取本机计算机名，Capy 安装目录自动查找；换电脑直接装。 |
 | **零第三方依赖** | 只用 Node 内置能力（fetch / WebSocket / child_process），不需要 npm install，不需要 Python。 |
@@ -126,15 +185,19 @@ flowchart LR
     A --> C
     C -->|在本机执行命令 / 读写文件 / 操作桌面| M[本机 Windows 环境]
     C -->|最终回复 + jamId| T
-    T -->|汇报结论与验收证据| D
-    D -->|验收后向你汇报| U
+    T -->|5. 按开启的验收项逐项验收：代码审计 / 测试 / 交付验收| R{验收通过?}
+    R -->|不通过：capy_send 打回重做| T
+    R -->|通过 / 达到最大轮次| D
+    D -->|汇报结论与验收证据| U
 ```
 
-1. 你在 DSH 的对话里提需求。插件注入的系统提示词要求 DSH：任何需要动手的活都先拆成工程步骤，再调用 `capy_work`。
+1. 你在 DSH 对话里提需求。开关打开时**默认所有动手的活都交给 Capy**；只有你明确说「在 DSH 里操作」时 DSH 才自己做。插件提示词要求：先拆成工程步骤，再调用 `capy_work`。
 2. `capy_work` 调用前会 `ensureCapy`：ping `127.0.0.1:9333` 的 CDP，不通就以调试端口重启 Capy，并取登录 token。
 3. 本会话第一次调用时，通过 CDP 在 Capy 界面里新开对话（输入种子消息 → 点「Use this PC」→ 等 `capy://app/thread/jam_…`），记下映射并设置 `compact-at`。
-4. 之后每次都把步骤发给这个 Capy 对话并等待整轮结束（按事件基线 + `jam.status=idle` 判定完成），把最终回复、jamId、调用的工具回来给 DSH。
-5. DSH 验收后向你汇报；如果 Capy 疑似拒答，DSH 会把步骤改得更小更中性，通过 `capy_send` 重试（最多 3 次）。
+4. 之后每次都把步骤发给这个 Capy 对话并等待整轮结束（按事件基线 + `jam.status=idle` 判定完成）；**非新建对话且「同步 DSH 上下文」开着**时，消息前会自动附上当前 DSH 对话记录与工作区信息。
+5. 干完 → **DSH 验收**：按面板开启的验收项逐项来（代码审计 → 测试细分项逐项 → 交付验收），调 `capy_review` 提交结果。
+6. 不通过 → `capy_review` 返回「打回」→ DSH 用 `capy_send` 把问题清单发给 Capy 修 → 修完重新验收；**循环直到通过或达到最大轮次**。
+7. 通过后向你汇报（附验收结论与证据）；如果 Capy 疑似拒答，DSH 会把步骤改得更小更中性，通过 `capy_send` 重试（最多 3 次）。
 
 ---
 
@@ -156,7 +219,7 @@ flowchart LR
 3. **完全退出 DSH Desktop 再重新打开**（重启后插件才会加载）。
 4. 侧栏出现「Capy」入口 → 打开面板：总开关、模型、思考强度、上下文。
 
-> 也可以使用发布包 `dsh-capy-supervisor-1.1.3.zip`：解压后目录里已经有 `install.bat` / `install.ps1` 与 `dsh-capy-supervisor\` 插件本体，双击 `install.bat` 即可（脚本同时兼容「脚本与插件同目录」和「脚本在仓库 `install\` 子目录」两种布局）。
+> 也可以使用发布包 `dsh-capy-supervisor-1.2.0.zip`：解压后目录里已经有 `install.bat` / `install.ps1` 与 `dsh-capy-supervisor\` 插件本体，双击 `install.bat` 即可（脚本同时兼容「脚本与插件同目录」和「脚本在仓库 `install\` 子目录」两种布局）。
 
 ### 方法 B：手动安装
 
@@ -175,9 +238,10 @@ flowchart LR
 
 ### 安装后检查
 
-- DSH 侧栏有「Capy」入口，面板顶部显示版本 `v1.1.3`。
+- DSH 侧栏有「Capy」入口，面板顶部显示版本 `v1.2.0`。
 - 面板「Capy 连接」显示 CDP 9333 已连接；否则点「检测 Capy」，插件会自动以 `--remote-debugging-port=9333` 启动/重启 Capy。
-- 在 DSH 对话里直接提需求即可：开关打开时 DSH 会把活交给 Capy。
+- 在 DSH 对话里直接提需求即可：开关打开时**默认所有任务都在 Capy 完成**；只有你在对话里明确说「在 DSH 里操作」时才由 DSH 自己做。
+- 面板里能看到「验收开关」：代码审计 / 测试（6 个细分项）/ 交付验收 / 最大验收轮次 / 同步 DSH 上下文，按需开或关。
 - 第一次点「汉化 Capy」后需要重启 Capy 才生效。
 
 ---
@@ -188,10 +252,16 @@ flowchart LR
 
 | 面板项 | 可选值 | 说明 |
 | --- | --- | --- |
-| 总开关 | 开 / 关 | 开 = 用 Capy 干活；关 = DSH 自己干活 |
+| 总开关 | 开 / 关 | 开 = 默认所有任务都在 Capy 完成（说「在 DSH 里操作」才用 DSH）；关 = DSH 自己干活 |
 | 模型（仅免费） | `particle/particle-1` · `deepseek/deepseek-v4.1-flash-1214-ads` | 前者 API 直发；后者自动走 Capy 界面 |
 | 思考强度 | 最大 / low / medium / high / none | 最大 = 该模型在 Capy 里的最高档 |
 | 上下文 | 模型上限（最大）/ Capy 默认（40 万）/ 512K / 256K / 128K | 写入每个 Capy 对话的 `compact-at` |
+| 验收开关 · 代码审计 | 开 / 关 | DSH 审查 Capy 本轮改动/产出的代码文件：逻辑、边界、安全、可维护性、是否贴合需求 |
+| 验收开关 · 测试 | 开 / 关（总开关） | 总开关打开后，下面 6 个细分项才生效 |
+| ↳ 测试细分项 | 语法检查 / 静态检查 lint / 单元测试 / 构建 / 端到端运行验证 / 冒烟自测 | **每一项都能单独开 / 关**；DSH 逐项执行，每项都要写 通过/不通过/不适用 + 实际命令与输出 |
+| 验收开关 · 交付验收 | 开 / 关 | DSH 对照用户需求逐条核对产出物，确认「要的东西真的做出来了」 |
+| 最大验收轮次 | 3 / 5 / 8 / 10 / 15 / 20 轮 | 不通过就打回 Capy 重做，达到上限仍不过才停止并如实汇报 |
+| 同步 DSH 上下文给 Capy | 开 / 关（默认开） | 非新建 Capy 对话时，附带当前 DSH 对话记录（仅当前对话）+ 工作区目录/顶层文件清单 |
 | 按钮 | 刷新状态 / 新建 Capy 对话 / 汉化 Capy / 检测 Capy | — |
 | 会话映射表 | 移除映射 | DSH 会话 id ↔ Capy jamId |
 
@@ -213,6 +283,8 @@ flowchart LR
 | `seedWaitMs` | `180000` | 种子消息等待上限 |
 | `framing` | （内置一段前导说明） | 每次下发消息的固定开头 |
 | `autoLocalize` | `true` | 启动时若 Capy 汉化补丁缺失则自动补装 |
+| `contextSync` | `true` | 非新建 Capy 对话时附带当前 DSH 对话记录 + 工作区信息 |
+| `review` | 见下 | DSH 验收开关：`{audit, test, acceptance, maxRounds, items:{syntax,lint,unit,build,e2e,smoke}}`，面板里改的设置优先 |
 
 ---
 
@@ -220,9 +292,10 @@ flowchart LR
 
 | 工具 | 作用 | 参数 |
 | --- | --- | --- |
-| `capy_work` | 下发需求并等待 Capy 完成；本会话首次调用会自动新建 Capy 对话 | `request`（必填）、`steps`（字符串数组，强烈建议）、`title`、`newThread`、`framing` |
-| `capy_send` | 在当前 Capy 对话里继续发消息并等待（改写重试 / 追问 / 补充） | `message`（必填）、`jamId`（可选） |
-| `capy_status` | 查看开关、Capy 运行状态、模型/强度/上下文、本会话的 Capy 对话与最近回复 | — |
+| `capy_work` | 下发需求并等待 Capy 完成；本会话首次调用会自动新建 Capy 对话，之后复用并附带 DSH 上下文 | `request`（必填）、`steps`（字符串数组，强烈建议）、`title`、`newThread`、`framing` |
+| `capy_send` | 在当前 Capy 对话里继续发消息并等待（**打回返修**、改写重试、追问、补充） | `message`（必填）、`jamId`（可选） |
+| `capy_review` | **提交一轮验收结果**（DSH 调）：verdict=pass/fail、results 逐项 `{name, passed, note}`、issues 问题清单；不通过且未到最大轮次会返回「打回」，让 DSH 用 `capy_send` 返修后重新验收 | `verdict`（必填，pass/fail）、`round`、`results`、`issues` |
+| `capy_status` | 查看开关、Capy 运行状态、模型/强度/上下文、验收开关、本会话的 Capy 对话与最近回复 | — |
 | `capy_pitfalls` | 查询坑库 / Capy bug 清单（含现象与解法） | `keyword`（可选） |
 
 ---
@@ -231,10 +304,10 @@ flowchart LR
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| `GET` | `/dsh-capy/status?sessionId=` | 返回 `{ok, version, enabled, settings, models, contextChoices, effortLabels, capy, config, current, jam, usage, last, sessions[], pitfalls[]}` |
+| `GET` | `/dsh-capy/status?sessionId=` | 返回 `{ok, version, enabled, settings, reviewItems, models, contextChoices, effortLabels, capy, config, current, jam, usage, last, sessions[], pitfalls[]}` |
 | `POST` | `/dsh-capy/action` | 请求体 `{action: 'ping' \| 'setSettings' \| 'localize' \| 'newThread' \| 'deleteMapping', ...}` |
 
-- `setSettings`：`{enabled, modelId, reasoningMode, contextMode}` 任意子集。
+- `setSettings`：`{enabled, modelId, reasoningMode, contextMode, contextSync, review}` 任意子集；`review` 支持 `{audit, test, acceptance, maxRounds, items:{syntax,lint,unit,build,e2e,smoke}}` 的局部更新。
 - `localize`：安装/修复 Capy 中文补丁（需要重启 Capy 生效）。
 - `newThread`：在 Capy 新建对话并可选绑定到 `sessionId`。
 - `deleteMapping`：按 `sessionId` 移除映射。
@@ -251,6 +324,9 @@ flowchart LR
 - 依赖 DSH Desktop 0.2.2-rc.5 的插件接口（`systemPrompt` / `tools` / `webServer` / 客户端插槽）。
 - Capy 的拒答发生在服务端 system prompt / 模型对齐层，客户端无法绕过；插件靠「拆小步骤 + 中性措辞 + 最多 3 次改写重试」来应对。
 - 单轮等待上限默认 20 分钟（`waitMs`），超时会返回超时状态而不是失败。
+- 验收循环以「最大验收轮次」为上限（默认 5 轮，面板可选 3/5/8/10/15/20）：到上限仍不通过就停止循环并如实汇报，不会无限循环。
+- 「同步 DSH 上下文」只读取当前对话的最近消息（最多 12 条 / 约 5000 字）与当前工作区目录 + 顶层文件清单（最多 40 项），不会读取其它会话，也不会扫描工作区深层文件。
+- 验收结论由 DSH 的模型按提示词逐项给出，质量取决于当时用的模型；插件负责把开关、流程和「打回 → 重做 → 再验」的机制固定下来。
 
 ---
 
@@ -266,6 +342,7 @@ flowchart LR
 | **token 不能缓存** | Clerk token 会过期，每次流程开始都从 Capy 页面实时取一次（`skipCache: true`）。 |
 | **最终回复在 tool_use 里** | Capy 的最终答复通常在 `message_user` 的 `tool_use` 里而不是 `text` block，插件优先取它。 |
 | **事件列表只增不减** | 轮询事件必须记下发送前最后一条事件 id 作为基线，否则会把上一轮的完成误判成本轮完成。 |
+| **Capy 回复过快导致死等超时（1.1.3 及更早）** | 只按事件 id 判断本轮事件时，回复特别快可能漏掉已完成的 `assistant committed`，于是一直等到 20 分钟超时，期间 DSH 卡在工具调用里不理新消息。1.2.0 起用「基线最后一条事件的 createdAt」兜底，并在超时前最后再确认一次。 |
 
 ---
 
@@ -277,10 +354,19 @@ flowchart LR
 - **不写死个人信息**：仓库中不包含用户名、机器名、组织 id、安装路径；配置项 `orgId` / `machineName` / `capyRoot` 留空即可自动解析。
 - **零第三方依赖**：只使用 Node 内置能力（`fetch` / `WebSocket` / `child_process`），没有供应链风险。
 - **同源校验**：面板路由只接受同源请求，跨域返回 403。
+- **不做反代，没有封号风险**：插件不逆向 Capy、不代理/中转 API、不共享或缓存账号凭据；它只是通过 CDP 驱动你本机**已登录的官方 Capy 桌面客户端**，消息走 Capy 客户端自带的免费模型（官方通道）。登录 token 每次从本机 Capy 页面实时获取、仅存内存，不落盘。
+- **上下文只发你自己这台机器**：DSH 对话记录与工作区信息只通过你本机的 Capy 客户端发给 Capy，只含当前对话与工作区顶层清单，不发给任何第三方。
 
 ---
 
 ## 更新日志
+
+### 1.2.0
+- 行为更正：总开关打开时**默认所有任务都在 Capy 完成**；只有用户明确说「在 DSH 里操作 / 用 DSH 做 / 你自己来」时才由 DSH 自己做。
+- 新增 **验收开关**（面板可自由开 / 关）：代码审计、测试（总开关 + 语法检查 / 静态检查 / 单元测试 / 构建 / 端到端运行验证 / 冒烟自测 6 个细分项，逐项独立开关）、交付验收、最大验收轮次（3~20）。新增 `capy_review` 工具：DSH 逐项验收后提交结果；不通过返回「打回」，用 `capy_send` 返修后重新验收，循环到通过或达到最大轮次。
+- 新增 **同步 DSH 上下文给 Capy** 开关（默认开）：非新建 Capy 对话时，把当前 DSH 对话记录（最近消息，仅当前对话）+ 工作区目录/顶层文件清单附在消息前，Capy 上手更快。
+- 修复：Capy 回复过快时可能漏判已完成回复、死等到 20 分钟超时（`waitTurn` 加 createdAt 时间戳兜底 + 超时前最后确认 + 超时日志）。
+- 坑库新增 `fast-reply-timeout-race`（共 23 条）。
 
 ### 1.1.3
 - 修复：侧栏点「Capy」后面板整页白屏——`lib/pitfalls.js` 的 `PITFALLS` 数组多打了一个逗号（`},,  {`），稀疏空位经 JSON 序列化成 `null`，前端 `map` 读 `null.id` 抛 `TypeError`，整个 main 插槽空白。

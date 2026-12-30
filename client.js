@@ -10,7 +10,7 @@
       var h = React.createElement;
       var PAGE_KEY = 'dsh-capy';
       var TITLE = 'Capy 监工';
-      var VERSION = '1.1.3';
+      var VERSION = '1.2.0';
 
       function apiUrl(p) {
         try {
@@ -145,6 +145,32 @@
           act('setSettings', patch, okText || '设置已保存');
         }
 
+        function toggleReview(patch) {
+          var cur = (data && data.settings && data.settings.review) || {};
+          saveSettings({ review: Object.assign({}, cur, patch) }, '验收开关已更新');
+        }
+
+        function toggleReviewItem(id, val) {
+          var cur = (data && data.settings && data.settings.review) || {};
+          var items = Object.assign({}, cur.items || {});
+          items[id] = val;
+          saveSettings({ review: Object.assign({}, cur, { items: items }) }, '测试项已更新');
+        }
+
+        function reviewSwitch(label, checked, onToggle, disabled) {
+          return h('span', { className: 'cps-switch-wrap' },
+            h('button', {
+              className: 'cps-switch' + (checked ? ' cps-on' : ''),
+              role: 'switch',
+              'aria-checked': !!checked,
+              'aria-label': label,
+              disabled: busy || !!disabled,
+              onClick: onToggle,
+            }, h('span', { className: 'cps-knob' })),
+            h('span', { className: 'cps-mode' }, label + (checked ? '：开' : '：关'))
+          );
+        }
+
         var settings = (data && data.settings) || {};
         var cfg = (data && data.config) || {};
         var capy = (data && data.capy) || {};
@@ -153,6 +179,13 @@
         var effortLabels = (data && data.effortLabels) || {};
         var sessions = ((data && data.sessions) || []).filter(Boolean);
         var pitfalls = ((data && data.pitfalls) || []).filter(Boolean);
+        var reviewItems = ((data && data.reviewItems) || []).filter(Boolean);
+        var review = settings.review || {};
+        var reviewAudit = review.audit !== false;
+        var reviewTest = review.test !== false;
+        var reviewAcceptance = review.acceptance !== false;
+        var reviewMax = Number(review.maxRounds) > 0 ? Number(review.maxRounds) : 5;
+        function reviewItemOn(id) { return !(review.items && review.items[id] === false); }
         var enabled = settings.enabled !== false;
         var modelId = settings.modelId || 'particle/particle-1';
         var model = null;
@@ -169,10 +202,10 @@
             h('div', { className: 'cps-head' },
               h('h2', { className: 'cps-h' }, TITLE),
               h('span', { className: 'cps-ver' }, 'v' + ((data && data.version) || VERSION)),
-              h(Badge, { ok: enabled, text: enabled ? '用 Capy 干活' : '用 DSH 干活' }),
+              h(Badge, { ok: enabled, text: enabled ? '默认 Capy 干活（说「在 DSH 里操作」才用 DSH）' : '已关闭（DSH 自己干活）' }),
               h(Badge, { ok: !!capy.ok, text: capy.ok ? 'Capy 运行中' : 'Capy 未连接' })
             ),
-            h('div', { className: 'cps-note' }, '打开开关：DSH 把实际工作交给本机 Capy 执行；关闭开关：DSH 自己干活。每个 DSH 对话对应一个 Capy 对话。'),
+            h('div', { className: 'cps-note' }, '打开开关：默认所有任务都在本机 Capy 完成；只有当你在对话里明确说「在 DSH 里操作」时，DSH 才自己动手。关闭开关：不使用 Capy，全部由 DSH 自己完成。每个 DSH 对话对应一个 Capy 对话。'),
             h('div', { className: 'cps-card' },
               h('div', { className: 'cps-row', style: { margin: '2px 0 10px' } },
                 h('span', { className: 'cps-switch-wrap' },
@@ -182,9 +215,9 @@
                     'aria-checked': enabled,
                     'aria-label': 'Capy 监工开关',
                     disabled: busy,
-                    onClick: function () { saveSettings({ enabled: !enabled }, enabled ? '已关闭：DSH 自己干活' : '已打开：用 Capy 干活'); },
+                    onClick: function () { saveSettings({ enabled: !enabled }, enabled ? '已关闭：DSH 自己干活' : '已打开：默认所有任务在 Capy 里完成'); },
                   }, h('span', { className: 'cps-knob' })),
-                  h('span', { className: 'cps-mode' }, enabled ? '开（Capy 干活）' : '关（DSH 干活）')
+                  h('span', { className: 'cps-mode' }, enabled ? '开（默认 Capy 干活）' : '关（DSH 自己干活）')
                 )
               ),
               h('div', { className: 'cps-row', style: { margin: '6px 0 2px' } },
@@ -225,6 +258,42 @@
                 model && model.note ? (model.label + '：' + model.note) : '',
                 model && model.viaApi === false ? ' —— 这种模型插件会自动在 Capy 界面里切换模型、拉好推理强度并发送，速度比 API 略慢。' : ''
               ),
+              h('div', { className: 'cps-sec' }, '验收开关（DSH 验收 · 可自由开 / 关）'),
+              h('div', { className: 'cps-row', style: { margin: '4px 0' } },
+                reviewSwitch('代码审计', reviewAudit, function () { toggleReview({ audit: !reviewAudit }); }),
+                reviewSwitch('测试（总开关）', reviewTest, function () { toggleReview({ test: !reviewTest }); }),
+                reviewSwitch('交付验收', reviewAcceptance, function () { toggleReview({ acceptance: !reviewAcceptance }); })
+              ),
+              h('div', { className: 'cps-note' }, '测试细分项（逐项开 / 关）：'),
+              h('div', { className: 'cps-row', style: { margin: '2px 0 6px' } },
+                reviewItems.length
+                  ? reviewItems.map(function (it) {
+                      var on = reviewItemOn(it.id);
+                      return h('span', { key: it.id, title: it.hint || '', className: 'cps-switch-wrap' },
+                        h('button', {
+                          className: 'cps-switch' + (on ? ' cps-on' : ''),
+                          role: 'switch', 'aria-checked': on, 'aria-label': it.label, disabled: busy || !reviewTest,
+                          onClick: function () { toggleReviewItem(it.id, !on); },
+                        }, h('span', { className: 'cps-knob' })),
+                        h('span', { className: 'cps-mode' }, it.label + (on ? '：开' : '：关'))
+                      );
+                    })
+                  : h('span', { className: 'cps-note' }, '（无测试项）')
+              ),
+              h('div', { className: 'cps-row', style: { margin: '4px 0' } },
+                h('div', { className: 'cps-field' },
+                  h('label', null, '最大验收轮次（不通过就打回 Capy 重做）'),
+                  h('select', {
+                    className: 'cps-select', disabled: busy, value: String(reviewMax),
+                    onChange: function (e) { toggleReview({ maxRounds: Number(e.target.value) }); },
+                  }, [3, 5, 8, 10, 15, 20].map(function (n) { return h('option', { key: n, value: String(n) }, n + ' 轮'); }))
+                ),
+                h('div', { className: 'cps-field' },
+                  reviewSwitch('同步 DSH 上下文给 Capy', !!settings.contextSync, function () { saveSettings({ contextSync: !settings.contextSync }, '已切换「同步 DSH 上下文」'); })
+                )
+              ),
+              h('div', { className: 'cps-note' }, '开启验收后：每轮 Capy 干完，DSH 按开启的项逐项验收（代码审计 → 测试项 → 交付验收）并调用 capy_review 提交；不通过就打回，用 capy_send 把问题发给 Capy 修完再验收，直到通过或到最大轮次才停止。测试细分项只有在「测试」总开关打开时生效。'),
+              h('div', { className: 'cps-note' }, '同步 DSH 上下文：非新建 Capy 对话时，把当前 DSH 对话的记录（仅当前对话，不含其它会话）和当前工作区信息随消息附带给 Capy，让它更快进入状态。'),
               h('div', { className: 'cps-row', style: { margin: '10px 0 0' } },
                 h('button', { className: 'cps-btn', disabled: busy, onClick: load }, busy ? '刷新中…' : '刷新状态'),
                 h('button', { className: 'cps-btn', disabled: busy || !capy.ok, onClick: function () { act('newThread', { text: '你好，只回复两个字：收到' }); } }, '新建 Capy 对话'),
