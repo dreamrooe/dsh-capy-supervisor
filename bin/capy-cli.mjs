@@ -119,7 +119,7 @@ async function sendWait(c, jamId, text) {
   const reasoning = capy.resolveReasoning(c.s.modelId, c.s.reasoningMode);
   if (spec.viaApi) await capy.sendMessage(c.token, c.orgId, jamId, text, { modelId: c.s.modelId, reasoningMode: reasoning }, 'queue');
   else await capy.sendThreadViaUI(c.s.cdpPort, { jamId, text, uiName: spec.uiName, efforts: spec.efforts, reasoningMode: reasoning });
-  return await capy.waitTurn(c.token, c.orgId, jamId, afterId, { pollMs: 2000, waitMs: c.s.waitMs, sinceAt });
+  return await capy.waitTurn(c.token, c.orgId, jamId, afterId, { pollMs: 2000, waitMs: c.s.waitMs, sinceAt, port: c.s.cdpPort });
 }
 
 function record(c, rec, res) {
